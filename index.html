@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Player</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-family: 'Poppins', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.player-container {
+  width: 100%;
+  max-width: 420px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  padding: 30px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.album-art {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 25px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+}
+
+.album-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.song-info {
+  text-align: center;
+  color: #fff;
+  margin-bottom: 25px;
+}
+
+.song-title {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.song-artist {
+  font-size: 15px;
+  opacity: 0.8;
+}
+
+/* Progress Bar */
+.progress-container {
+  margin-bottom: 20px;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 10px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.progress {
+  height: 100%;
+  background: linear-gradient(90deg, #00ffff, #ff00ff);
+  width: 0%;
+  border-radius: 10px;
+  transition: width 0.1s linear;
+}
+
+.time-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: rgba(255,255,255,0.8);
+  margin-top: 8px;
+}
+
+/* Controls */
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 25px;
+  margin-bottom: 25px;
+}
+
+.control-btn {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  opacity: 0.8;
+}
+
+.control-btn:hover {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+.play-pause {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #00ffff, #ff00ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 8px 25px rgba(255,0,255,0.4);
+}
+
+.play-pause:hover {
+  transform: scale(1.1);
+}
+
+/* Volume */
+.volume-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 25px;
+  color: #fff;
+}
+
+.volume-slider {
+  flex: 1;
+  height: 5px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 10px;
+  cursor: pointer;
+  -webkit-appearance: none;
+}
+
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ff00ff;
+  cursor: pointer;
+}
+
+/* Playlist */
+.playlist {
+  max-height: 200px;
+  overflow-y: auto;
+  border-top: 1px solid rgba(255,255,255,0.2);
+  padding-top: 15px;
+}
+
+.playlist::-webkit-scrollbar {
+  width: 5px;
+}
+
+.playlist::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.3);
+  border-radius: 10px;
+}
+
+.playlist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: #fff;
+}
+
+.playlist-item:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+.playlist-item.active {
+  background: rgba(255,0,255,0.2);
+}
+
+.playlist-item img {
+  width: 45px;
+  height: 45px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.playlist-info {
+  flex: 1;
+  overflow: hidden;
+}
+
+.playlist-title {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.playlist-artist {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.extra-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.autoplay-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 13px;
+}
+
+.toggle-switch {
+  width: 40px;
+  height: 22px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 20px;
+  position: relative;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.toggle-switch.active {
+  background: linear-gradient(90deg, #00ffff, #ff00ff);
+}
+
+.toggle-switch::before {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: #fff;
+  border-radius: 50%;
+  top: 2px;
+  left: 2px;
+  transition: 0.3s;
+}
+
+.toggle-switch.active::before {
+  transform: translateX(18px);
+}
+
+@media (max-width: 480px) {
+ .player-container { padding: 20px; }
+ .song-title { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+
+<div class="player-container">
+  <div class="album-art" id="albumArt">
+    <img src="" alt="Album Art" id="coverImg">
+  </div>
+
+  <div class="song-info">
+    <div class="song-title" id="title">Select a Song</div>
+    <div class="song-artist" id="artist">Artist Name</div>
+  </div>
+
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar">
+      <div class="progress" id="progress"></div>
+    </div>
+    <div class="time-info">
+      <span id="currentTime">0:00</span>
+      <span id="duration">0:00</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="control-btn" id="shuffleBtn"><i class="fas fa-shuffle"></i></button>
+    <button class="control-btn" id="prevBtn"><i class="fas fa-backward"></i></button>
+    <button class="play-pause" id="playPauseBtn"><i class="fas fa-play"></i></button>
+    <button class="control-btn" id="nextBtn"><i class="fas fa-forward"></i></button>
+    <button class="control-btn" id="repeatBtn"><i class="fas fa-repeat"></i></button>
+  </div>
+
+  <div class="volume-container">
+    <i class="fas fa-volume-low"></i>
+    <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="70">
+    <i class="fas fa-volume-high"></i>
+  </div>
+
+  <div class="extra-controls">
+    <div class="autoplay-toggle">
+      <span>Autoplay</span>
+      <div class="toggle-switch" id="autoplayToggle"></div>
+    </div>
+  </div>
+
+  <div class="playlist" id="playlist"></div>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+const audio = document.getElementById('audio');
+const playPauseBtn = document.getElementById('playPauseBtn');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const shuffleBtn = document.getElementById('shuffleBtn');
+const repeatBtn = document.getElementById('repeatBtn');
+const progressBar = document.getElementById('progressBar');
+const progress = document.getElementById('progress');
+const volumeSlider = document.getElementById('volumeSlider');
+const autoplayToggle = document.getElementById('autoplayToggle');
+const playlistContainer = document.getElementById('playlist');
+const albumArt = document.getElementById('albumArt');
+
+const titleEl = document.getElementById('title');
+const artistEl = document.getElementById('artist');
+const coverImg = document.getElementById('coverImg');
+const currentTimeEl = document.getElementById('currentTime');
+const durationEl = document.getElementById('duration');
+
+// Sample playlist - replace with your songs
+const playlist = [
+  {
+    title: " Faslo Ko Takalluf",
+    artist: "Faslo Ko Takalluf",
+    src: "videos/A heart touching Naat Faslo Ko Takalluf.mp4",
+    cover: "https://d3rl6atjup3sjg.cloudfront.net/uploads/ckeditor/pictures/2703/content_shutterstock_1371518588__1_.png"
+  },
+  {
+    title: "KAMLI WALE",
+    artist: "NUSRAT FATEH ALI KHAN",
+    src: "videos/KAMLI WALE __ NUSRAT FATEH ALI KHAN & A1MELODYMASTER __ BOLLYWOOD SONG 2018 __ HI-TECH MUSIC.mp4",
+    cover: "https://d3rl6atjup3sjg.cloudfront.net/uploads/ckeditor/pictures/2703/content_shutterstock_1371518588__1_.png"
+  },
+  {
+    title: "Shah e Mardan E Ali",
+    artist: "NUSRAT FATEH ALI KHAN",
+    src: "videos/Shah e Mardan E Ali _ Ali Mola Ali _ Nusrat Fateh Ali Khan _ Mola Ali Kalam _ Slowed + Reverb..mp4",
+    cover: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRGHwPzj4wpQq7Wwyzp7LhNk9R4v8mU87C9HQ&s"
+  },
+ ];
+
+let currentSongIndex = 0;
+let isPlaying = false;
+let isShuffle = false;
+let isRepeat = false;
+let autoplay = false;
+
+function loadSong(song) {
+  titleEl.textContent = song.title;
+  artistEl.textContent = song.artist;
+  coverImg.src = song.cover;
+  audio.src = song.src;
+  updatePlaylistActive();
+}
+
+function playSong() {
+  isPlaying = true;
+  playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+  albumArt.classList.add('playing');
+  audio.play();
+}
+
+function pauseSong() {
+  isPlaying = false;
+  playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+  albumArt.classList.remove('playing');
+  audio.pause();
+}
+
+function prevSong() {
+  currentSongIndex--;
+  if(currentSongIndex < 0) currentSongIndex = playlist.length - 1;
+  loadSong(playlist[currentSongIndex]);
+  if(isPlaying) playSong();
+}
+
+function nextSong() {
+  if(isShuffle) {
+    currentSongIndex = Math.floor(Math.random() * playlist.length);
+  } else {
+    currentSongIndex++;
+    if(currentSongIndex >= playlist.length) currentSongIndex = 0;
+  }
+  loadSong(playlist[currentSongIndex]);
+  if(isPlaying) playSong();
+}
+
+function updateProgress(e) {
+  const {duration, currentTime} = e.srcElement;
+  const progressPercent = (currentTime / duration) * 100;
+  progress.style.width = `${progressPercent}%`;
+
+  currentTimeEl.textContent = formatTime(currentTime);
+  if(duration) durationEl.textContent = formatTime(duration);
+}
+
+function formatTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs < 10? '0' : ''}${secs}`;
+}
+
+function setProgress(e) {
+  const width = this.clientWidth;
+  const clickX = e.offsetX;
+  const duration = audio.duration;
+  audio.currentTime = (clickX / width) * duration;
+}
+
+function setVolume() {
+  audio.volume = volumeSlider.value / 100;
+}
+
+function updatePlaylistActive() {
+  document.querySelectorAll('.playlist-item').forEach((item, index) => {
+    item.classList.toggle('active', index === currentSongIndex);
+  });
+}
+
+function renderPlaylist() {
+  playlistContainer.innerHTML = '';
+  playlist.forEach((song, index) => {
+    const item = document.createElement('div');
+    item.classList.add('playlist-item');
+    item.innerHTML = `
+      <img src="${song.cover}" alt="">
+      <div class="playlist-info">
+        <div class="playlist-title">${song.title}</div>
+        <div class="playlist-artist">${song.artist}</div>
+      </div>
+    `;
+    item.addEventListener('click', () => {
+      currentSongIndex = index;
+      loadSong(song);
+      playSong();
+    });
+    playlistContainer.appendChild(item);
+  });
+}
+
+// Event Listeners
+playPauseBtn.addEventListener('click', () => {
+  isPlaying? pauseSong() : playSong();
+});
+
+prevBtn.addEventListener('click', prevSong);
+nextBtn.addEventListener('click', nextSong);
+
+audio.addEventListener('timeupdate', updateProgress);
+audio.addEventListener('ended', () => {
+  if(isRepeat) {
+    audio.currentTime = 0;
+    playSong();
+  } else if(autoplay) {
+    nextSong();
+  } else {
+    pauseSong();
+  }
+});
+
+progressBar.addEventListener('click', setProgress);
+volumeSlider.addEventListener('input', setVolume);
+
+shuffleBtn.addEventListener('click', () => {
+  isShuffle =!isShuffle;
+  shuffleBtn.style.color = isShuffle? '#ff00ff' : '#fff';
+});
+
+repeatBtn.addEventListener('click', () => {
+  isRepeat =!isRepeat;
+  repeatBtn.style.color = isRepeat? '#ff00ff' : '#fff';
+});
+
+autoplayToggle.addEventListener('click', () => {
+  autoplay =!autoplay;
+  autoplayToggle.classList.toggle('active');
+});
+
+// Init
+loadSong(playlist[0]);
+renderPlaylist();
+audio.volume = 0.7;
+</script>
+
+</body>
+</html>
